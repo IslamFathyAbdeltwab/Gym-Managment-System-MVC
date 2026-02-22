@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="GemManagment.BLL/GymManagment.BLL.csproj" />
+  <Project Path="GemManagment.DAL/GymManagment.DAL.csproj" />
+  <Project Path="GemManagment/GymManagment.PL.csproj" />
+</Solution>

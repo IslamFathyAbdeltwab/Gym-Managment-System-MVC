@@ -1,0 +1,125 @@
+﻿@using GymManagment.BLL.ViewModels.Finance
+@model FinanceDashboardViewModel
+@{
+    ViewData["Title"] = "Finance Dashboard";
+}
+
+<h2>Finance Dashboard</h2>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-body">
+                <h5>Total Income</h5>
+                <p>@Model.TotalIncome.ToString("C")</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-body">
+                <h5>Monthly Income</h5>
+                <p>@Model.MonthlyIncome.ToString("C")</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-info mb-3">
+            <div class="card-body">
+                <h5>Yearly Income</h5>
+                <p>@Model.YearlyIncome.ToString("C")</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container my-5">
+
+    <div class="row g-4">
+
+        <!-- Monthly New Members -->
+        <div class="col-lg-6 col-md-12">
+            <div class="card shadow-sm rounded-4 p-3">
+                <h5 class="card-title mb-3">Monthly New Members</h5>
+                <canvas id="membersChart" height="180"></canvas>
+            </div>
+        </div>
+
+        <!-- Revenue by Plan -->
+        <div class="col-lg-6 col-md-12 evenue-card">
+            <div class="card shadow-sm rounded-4 p-3">
+                <h5 class="card-title mb-3">Revenue by Plan</h5>
+                <canvas id="revenueChart" height="250"></canvas>
+            </div>
+        </div>
+
+    </div>
+</div>
+@* <style>
+    .revenue-card canvas {
+        height: 180px !important;
+    }
+</style> *@
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Monthly Members Chart
+        const membersCtx = document.getElementById('membersChart').getContext('2d');
+        const membersChart = new Chart(membersCtx, {
+        type: 'line',
+        data: {
+        labels: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.MonthlyNewMembers.Keys)),
+        datasets: [{
+        label: 'New Members',
+        data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.MonthlyNewMembers.Values)),
+        fill: true, // area under line filled
+        backgroundColor: 'rgba(54, 162, 235, 0.2)', // area color
+        borderColor: 'rgba(54, 162, 235, 1)', // line color
+        tension: 0.4, // smooth curve
+        pointRadius: 5,
+        pointBackgroundColor: 'rgba(54, 162, 235, 1)'
+        }]
+        },
+        options: {
+        responsive: true,
+        plugins: {
+        legend: { display: false },
+        tooltip: { mode: 'index', intersect: false }
+        },
+        scales: {
+        x: { title: { display: true, text: 'Month' } },
+        y: { title: { display: true, text: 'New Members' }, beginAtZero: true }
+        }
+        }
+        });
+
+        // Revenue by Plan Chart
+        const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+        const revenueChart = new Chart(revenueCtx, {
+        type: 'doughnut', // smoother than pie
+        data: {
+        labels: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.RevenueByPlan.Keys)),
+        datasets: [{
+        data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.RevenueByPlan.Values)),
+        backgroundColor: [
+        'rgba(255, 99, 132, 0.7)',
+        'rgba(54, 162, 235, 0.7)',
+        'rgba(255, 206, 86, 0.7)',
+        'rgba(75, 192, 192, 0.7)',
+        'rgba(153, 102, 255, 0.7)',
+        'rgba(255, 159, 64, 0.7)'
+        ],
+        borderWidth: 1
+        }]
+        },
+        options: {
+        responsive: true,
+        plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 20, padding: 15 } },
+        tooltip: { mode: 'nearest' }
+        }
+        }
+        });
+    </script>
+}

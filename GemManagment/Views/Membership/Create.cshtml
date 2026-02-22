@@ -1,0 +1,73 @@
+﻿@model CreateMembershipViewModel;
+@* <div id="Alert" class="alert alert-danger alert-dismissible fade show">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    Error Message
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div> *@
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h4>@ViewData["Title"]</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" asp-action="Create">
+
+                        <div class="mb-3">
+                            <label class="form-label">Member</label>
+                            <select class="form-select" asp-for="memberId">
+                                <option value="">-- Select Member --</option>
+                                @foreach (var member in ViewBag.members)
+                                 {
+                                     
+                                    <option value="@member.Id">@member.Name</option>
+                                        
+                                 }
+                               
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Plan</label>
+                            <select class="form-select" asp-for="planId">
+                                <option value="">-- Select Plan --</option>
+                                @foreach (var plan in ViewBag.plans)
+                                {
+                                            @if (plan.IsActive)
+                                            {                
+                                              <option value="@plan.Id">@plan.Name</option>
+                                            }
+
+                                }
+                               
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <button type="submit" class="btn btn-primary">Create Membership</button>
+                            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const alertBox = document.getElementById("Alert");
+        if (alertBox) {
+            setTimeout(() => {
+                alertBox.style.transition = "opacity 0.5s ease";
+                alertBox.style.opacity = "0";
+                setTimeout(() => alertBox.remove(), 500);
+            }, 1500);
+        }
+    });
+</script>

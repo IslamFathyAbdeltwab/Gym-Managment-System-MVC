@@ -1,0 +1,216 @@
+﻿@model IEnumerable<MemberViewModel>
+
+<!-- Alerts -->
+@if (TempData["SuccessMessage"] is not null)
+{
+    <div id="Alert" class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] is not null)
+{
+    <div id="Alert" class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="container">
+
+    <!-- Header: Search + Add Button -->
+    <header class="d-flex justify-content-between align-items-center mt-5 mb-2">
+        <!-- Search -->
+        <form asp-controller="Member" asp-action="Index" method="get" class="position-relative" style="max-width: 350px; width: 100%;">
+            <i class="bi bi-search position-absolute" style="top: 50%; left: 15px; transform: translateY(-50%); color: #6c757d;"></i>
+            <input type="text" name="search" id="clientSearch" value="@Context.Request.Query["search"]"
+                   class="form-control rounded-pill ps-5 shadow-sm"
+                   placeholder="Search by name, email or phone..." />
+        </form>
+
+        <!-- Add Member Button -->
+        <a href="\Member\Create" class="btn btn-fill fw-medium rounded-pill px-3 py-3">
+            + Add Member
+        </a>
+    </header>
+
+    <!-- Members Table -->
+    @if (Model != null && Model.Any())
+    {
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-body p-4">
+                <div class="table-responsive">
+                    <table class="table align-middle table-hover custom-table">
+                        <thead class="table-light">
+                            <tr class="text-muted small text-uppercase">
+                                <th>@nameof(MemberViewModel.Photo)</th>
+                                <th>@nameof(MemberViewModel.Name)</th>
+                                <th>@nameof(MemberViewModel.Email)</th>
+                                <th>@nameof(MemberViewModel.Gender)</th>
+                                <th>@nameof(MemberViewModel.Phone)</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var member in Model)
+                            {
+                                <tr class="member-row">
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <img src="~/Files/images/members/@(string.IsNullOrEmpty(member.Photo) ? "User.jpg" : member.Photo)" 
+                                                 class="avatar-img" />
+                                        </div>
+                                    </td>
+                                    <td class="fw-semibold">@member.Name</td>
+                                    <td class="text-muted">@member.Email</td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border px-3 py-2">
+                                            @member.Gender
+                                        </span>
+                                    </td>
+                                    <td>@member.Phone</td>
+                                    <td class="text-center">
+                                        <div class="dropdown position-relative">
+                                            <button class="btn btn-sm btn-light rounded-circle shadow-sm" type="button"
+                                                    data-bs-toggle="dropdown" data-bs-boundary="viewport"
+                                                    data-bs-display="static" data-bs-container="body">
+                                                <i class="bi bi-three-dots-vertical"></i>
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3">
+                                                <li>
+                                                    <a asp-controller="Member" asp-action="Details" asp-route-Id="@member.Id" class="dropdown-item">
+                                                        <i class="bi bi-person me-2 text-primary"></i> View Member Data
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a asp-controller="Member" asp-action="HealthRecordDetails" asp-route-Id="@member.Id" class="dropdown-item">
+                                                        <i class="bi bi-heart-pulse me-2 text-success"></i> View Health Record
+                                                    </a>
+                                                </li>
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li>
+                                                    <a asp-controller="Member" asp-action="Edit" asp-route-Id="@member.Id" class="dropdown-item">
+                                                        <i class="bi bi-pencil-square me-2 text-warning"></i> Edit
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a asp-controller="Member" asp-action="Delete" asp-route-Id="@member.Id" class="dropdown-item text-danger">
+                                                        <i class="bi bi-trash me-2"></i> Delete
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <nav class="d-flex justify-content-between align-items-center mt-4">
+            <div class="text-muted small">Page @ViewBag.CurrentPage of @ViewBag.TotalPages</div>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                    <a class="page-link rounded-circle" asp-action="Index" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-search="@ViewBag.Search">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+                @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                {
+                    <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                        <a class="page-link rounded-circle" asp-action="Index" asp-route-page="@i" asp-route-search="@ViewBag.Search">@i</a>
+                    </li>
+                }
+                <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
+                    <a class="page-link rounded-circle" asp-action="Index" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-search="@ViewBag.Search">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-person-workspace display-1 text-muted"></i>
+            <h4 class="mt-3 text-muted">No Members Available</h4>
+            <p class="text-muted">Add your first Member to get started</p>
+        </div>
+    }
+</div>
+
+<!-- Styles -->
+<style>
+.custom-table {
+    border-collapse: separate;
+    border-spacing: 0 12px;
+}
+.member-row {
+    background: #fff;
+    border-radius: 12px;
+    transition: box-shadow 0.2s ease;
+}
+.member-row:hover {
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+}
+.custom-table td {
+    background: #fff;
+    vertical-align: middle;
+}
+.custom-table tbody tr td:first-child {
+    border-top-left-radius: 12px;
+    border-bottom-left-radius: 12px;
+}
+.custom-table tbody tr td:last-child {
+    border-top-right-radius: 12px;
+    border-bottom-right-radius: 12px;
+}
+.avatar-img {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #f1f1f1;
+}
+
+
+</style>
+
+<!-- Scripts -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // Auto-hide alert
+    const alertBox = document.getElementById("Alert");
+    if (alertBox) {
+        setTimeout(() => {
+            alertBox.style.transition = "opacity 1s ease";
+            alertBox.style.opacity = "0";
+            setTimeout(() => alertBox.remove(), 500);
+        }, 1500);
+    }
+
+    // Client-side search
+    const searchInput = document.getElementById("clientSearch");
+    const tableRows = document.querySelectorAll("table tbody tr");
+    if (searchInput) {
+        searchInput.addEventListener("keyup", function () {
+            const value = this.value.toLowerCase();
+            tableRows.forEach(row => {
+                const name = row.children[1].innerText.toLowerCase();
+                const email = row.children[2].innerText.toLowerCase();
+                const phone = row.children[4].innerText.toLowerCase();
+                row.style.display = (name.includes(value) || email.includes(value) || phone.includes(value)) ? "" : "none";
+            });
+        });
+    }
+});
+</script>
+
+<script src="../js/jquery.validate.min.js"></script>
+<script src="../js/jquery.validate.unobtrusive.min.js"></script>
+<script src="../js/bootstrap.bundle.min.js"></script>
